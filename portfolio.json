@@ -111,6 +111,10 @@
       "img": "img/w8-sidenote-workspace.png",
       "links": [
         {
+          "label": "브리핑 영상 (24초 · 소리 없음)",
+          "url": "guide/sidenote-workspace/video.html"
+        },
+        {
           "label": "Windows 설치 파일 다운로드 (v2.0.0 · 약 116MB)",
           "url": "https://github.com/cjy3363-art/portfolio/releases/download/sidenote-workspace-2.0.0/SideNote-Workspace-Setup-2.0.0.exe"
         }

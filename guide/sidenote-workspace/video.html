@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SideNote Workspace 브리핑 영상</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:#10151c;color:#e8eef5;font:16px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:16px}
+#frame{position:relative;width:min(100%,calc((100vh - 110px)*16/9));aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#EAF2FB}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#1F2A37;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+#stage *{box-sizing:border-box}
+.ground{position:absolute;inset:0;background:#EAF2FB;overflow:hidden}
+.words{position:absolute;margin:0;display:flex;flex-direction:column;gap:24px}.words>*{margin:0}
+.line{font-size:92px;line-height:1.15;font-weight:700;letter-spacing:-.02em}.sub{font-size:44px;line-height:1.4}
+.scene{position:absolute;inset:0;display:none}
+#bar{display:flex;gap:14px;align-items:center;padding:10px 20px 18px;max-width:1100px;width:100%;margin:0 auto}
+button{background:#5B9BE0;color:#fff;border:0;border-radius:99px;padding:8px 20px;font:inherit;cursor:pointer}
+input[type=range]{flex:1}
+#note{font-size:13px;color:#9aa8b8;text-align:center;padding-bottom:14px}
+a{color:#7DB3EF}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="frame"><div id="stage"></div></div></div>
+<div id="bar"><button id="pl">일시정지</button><input id="sk" type="range" min="0" max="24" step="0.01" value="0" aria-label="재생 위치"><span id="tm">0:00 / 0:24</span></div>
+<div id="note">소리 없는 영상입니다. 화면은 시연용 샘플 데이터입니다. · <a href="./">소개 페이지로</a></div>
+<script>
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eob = (x, k = 1.4) => { const c = x - 1; return 1 + (k + 1) * c * c * c + k * c * c; };
+const kit = { stage: document.getElementById('stage'), W: 1920, H: 1080,
+  assets: { url: n => n },
+  h: html => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; } };
+const SCENES = {}; const kitScene = (id, o) => { SCENES[id] = o; };
+const shot = (src, w) => '<div style="position:absolute;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(40,70,110,.28),0 6px 18px rgba(40,70,110,.12);width:' + w + 'px;height:' + (w * .625) + 'px"><img src="' + src + '" style="width:100%;height:100%;display:block"></div>';
+const SAMPLE = '<div class="words" style="right:90px;bottom:60px;align-items:flex-end"><p style="font-size:30px;color:#4A5A6C">시연용 샘플 데이터입니다</p></div>';
+const fade = (t, a0, dy) => { const k = eo(seg(t, a0, a0 + .6)); return [k, (1 - k) * dy]; };
+const put = (el, t, a0, dy) => { const [k, y] = fade(t, a0, dy); el.style.opacity = k; el.style.transform = 'translateY(' + y + 'px)'; };
+
+kitScene('hook', {
+  init() {
+    const g = kit.h('<div class="ground"><div class="halo" style="position:absolute;left:1180px;top:140px;width:700px;height:700px;border-radius:50%;background:radial-gradient(closest-side,#D3E5F8,#EAF2FB00)"></div><div style="position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(#DCEBE1,#CFE3D6)"></div><div class="sh" style="position:absolute;left:1280px;top:850px;width:420px;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,70,60,.28),transparent)"></div><img class="mo" src="mochi.png" style="position:absolute;left:1220px;top:260px;width:540px;height:598px;transform-origin:50% 100%"><div class="words" style="left:120px;top:300px;width:1000px"><p class="tg" style="font-size:40px;font-weight:700;color:#3F7DC4">데스크톱 업무 도구 브리핑</p><h1 class="line ti" style="font-size:128px">SideNote<br>Workspace</h1><p class="sub su">메모 앱 하나를 하루 업무 전체를 담는 도구로</p></div></div>');
+    this.g = g; const q = s => g.querySelector(s); this.mo = q('.mo'); this.sh = q('.sh'); this.tg = q('.tg'); this.ti = q('.ti'); this.su = q('.su'); this.ha = q('.halo');
+  },
+  render(t) {
+    const a = eob(seg(t, -.4, .7), 1.6), bob = Math.sin(t * 3.2) * 8 * seg(t, 1, 1.4);
+    this.mo.style.transform = 'translateY(' + ((1 - a) * -420 + bob) + 'px) rotate(' + (1 - a) * 8 + 'deg)';
+    this.sh.style.opacity = eo(seg(t, 0, .6)); this.sh.style.transform = 'scaleX(' + (.7 + .3 * a - bob * .003) + ')';
+    this.ha.style.transform = 'scale(' + (.9 + .1 * eo(seg(t, -.5, 1.5))) + ')';
+    put(this.tg, t, -.3, 20); put(this.ti, t, .2, 30); put(this.su, t, 1.1, 20);
+  }
+});
+
+kitScene('dash', {
+  init() {
+    const g = kit.h('<div class="ground"><div class="ha" style="position:absolute;left:1300px;top:480px;width:1100px;height:1100px;margin:-550px 0 0 -550px;border-radius:50%;background:radial-gradient(closest-side,#D3E5F8,#EAF2FB00)"></div><div class="sw" style="position:absolute;left:830px;top:200px;width:1000px;height:625px">' + shot('dashboard.png', 1000) + '</div><div class="words" style="left:110px;top:250px;width:640px"><p class="k" style="font-size:40px;font-weight:700;color:#3F7DC4">하나의 작업공간</p><h2 class="line l" style="font-size:80px">업무·일정·<br>프로젝트를<br>한 화면에서</h2><p class="sub s" style="font-size:40px">대시보드·캘린더·업무 관리·근무 기록</p></div>' + SAMPLE + '</div>');
+    this.g = g; const q = s => g.querySelector(s); this.sw = q('.sw'); this.k = q('.k'); this.l = q('.l'); this.s = q('.s'); this.ha = q('.ha');
+  },
+  render(t) {
+    const a = eo(seg(t, -.3, .9));
+    this.sw.style.opacity = a; this.sw.style.transform = 'translate(' + (1 - a) * 160 + 'px,' + (1 - a) * 40 + 'px)';
+    this.ha.style.transform = 'scale(' + (.92 + .08 * eo(seg(t, -.3, 2))) + ')';
+    put(this.k, t, -.2, 24); put(this.l, t, .1, 24); put(this.s, t, 1.2, 24);
+  }
+});
+
+kitScene('report', {
+  init() {
+    const g = kit.h('<div class="ground" style="background:#EEF5F0"><div class="ha" style="position:absolute;left:560px;top:520px;width:1100px;height:1100px;margin:-550px 0 0 -550px;border-radius:50%;background:radial-gradient(closest-side,#DCEBE1,#EEF5F000)"></div><div class="sw" style="position:absolute;left:90px;top:210px;width:1000px;height:625px">' + shot('report.png', 1000) + '</div><div class="words" style="left:1180px;top:250px;width:660px"><p class="k" style="font-size:40px;font-weight:700;color:#4F7F62">업무 리포트</p><h2 class="line l" style="font-size:80px">기록한<br>만큼만<br>집계해요</h2><p class="sub s" style="font-size:40px">기록이 없으면 추정하지 않고 “기록 없음”으로 표시</p><p class="c" style="font-size:36px;font-weight:700;background:#DCEBE1;padding:12px 24px;border-radius:99px;align-self:flex-start">텍스트 · Excel · PDF</p></div>' + SAMPLE + '</div>');
+    this.g = g; const q = s => g.querySelector(s); this.sw = q('.sw'); this.k = q('.k'); this.l = q('.l'); this.s = q('.s'); this.c = q('.c'); this.ha = q('.ha');
+  },
+  render(t) {
+    const a = eo(seg(t, -.3, .9));
+    this.sw.style.opacity = a; this.sw.style.transform = 'translate(' + (1 - a) * -160 + 'px,' + (1 - a) * 40 + 'px)';
+    this.ha.style.transform = 'scale(' + (.92 + .08 * eo(seg(t, -.3, 2))) + ')';
+    put(this.k, t, -.2, 24); put(this.l, t, .1, 24); put(this.s, t, 1.2, 24); put(this.c, t, 2, 24);
+  }
+});
+
+kitScene('safe', {
+  init() {
+    const pill = 'font-size:40px;font-weight:700;background:#fff;color:#1F2A37;padding:14px 30px;border-radius:99px';
+    const g = kit.h('<div class="ground"><div style="position:absolute;left:0;right:0;bottom:0;height:220px;background:linear-gradient(#DCEBE1,#CFE3D6)"></div>'
+      + '<div class="fo" style="position:absolute;left:1180px;top:330px;width:560px;height:420px"><div style="position:absolute;left:0;top:0;width:220px;height:70px;border-radius:20px 20px 0 0;background:#7FA88F"></div><div style="position:absolute;left:0;top:44px;width:560px;height:376px;border-radius:0 28px 28px 28px;background:linear-gradient(#9DC1AB,#7FA88F);box-shadow:0 30px 60px rgba(40,70,60,.25)"></div><p style="position:absolute;left:40px;top:300px;margin:0;font-size:48px;font-weight:700;color:#14301F">회계 자료</p></div>'
+      + '<div class="cd" style="position:absolute;left:230px;top:360px;width:300px;height:380px;border-radius:22px;background:#fff;box-shadow:0 24px 50px rgba(40,70,110,.25);border:3px solid #D3E5F8"><div style="margin:34px 34px 0;height:16px;border-radius:8px;background:#D3E5F8"></div><div style="margin:20px 34px 0;height:16px;width:70%;border-radius:8px;background:#E4EEF8"></div><div style="margin:20px 34px 0;height:16px;width:85%;border-radius:8px;background:#E4EEF8"></div><div style="margin:70px 34px 0;font-size:34px;font-weight:700;color:#3F7DC4">승인 대기</div></div>'
+      + '<div class="ok" style="position:absolute;left:1560px;top:250px;font-size:40px;font-weight:700;color:#14301F;background:#fff;border-radius:99px;padding:14px 30px;box-shadow:0 10px 30px rgba(40,70,60,.2)">승인했어요</div>'
+      + '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line l" style="font-size:84px">파일 정리는 승인 후에만</h2></div>'
+      + '<div class="words" style="left:110px;bottom:70px;width:1700px;flex-direction:row;gap:28px"><p class="n1" style="' + pill + '">덮어쓰기 없음</p><p class="n2" style="' + pill + '">이동 기록으로 되돌리기</p><p class="n3" style="' + pill + '">지정 폴더 안에서만</p></div></div>');
+    this.g = g; const q = s => g.querySelector(s); this.l = q('.l'); this.cd = q('.cd'); this.ok = q('.ok'); this.fo = q('.fo'); this.n = [q('.n1'), q('.n2'), q('.n3')];
+  },
+  render(t) {
+    const a = eo(seg(t, -.4, .6));
+    this.l.style.opacity = a; this.l.style.transform = 'translateY(' + (1 - a) * 24 + 'px)';
+    const p = eio(seg(t, 1.9, 3.1)), x = 230 + (1260 - 230) * p, y = 360 + (480 - 360) * p, s = 1 - .35 * p;
+    this.cd.style.transform = 'translate(' + (x - 230) + 'px,' + (y - 360) + 'px) scale(' + s + ') rotate(' + (-6 * Math.sin(p * Math.PI)) + 'deg)';
+    this.cd.style.opacity = (p > .92 ? 1 - seg(p, .92, 1) : 1) * eo(seg(t, -.4, .5));
+    const k = eob(seg(t, 1.5, 2.1), 1.8);
+    this.ok.style.opacity = seg(t, 1.5, 1.8) * (1 - seg(t, 3.2, 3.6)); this.ok.style.transform = 'scale(' + (.6 + .4 * k) + ')';
+    this.fo.style.transform = 'translateY(' + (-14 * Math.sin(seg(t, 3, 3.5) * Math.PI)) + 'px)';
+    this.n.forEach((el, i) => put(el, t, 2.4 + i * .5, 24));
+  }
+});
+
+kitScene('end', {
+  init() {
+    const g = kit.h('<div class="ground"><div class="ha" style="position:absolute;left:960px;top:420px;width:1300px;height:1300px;margin:-650px 0 0 -650px;border-radius:50%;background:radial-gradient(closest-side,#DCEBE1,#EAF2FB00)"></div><div style="position:absolute;left:0;right:0;bottom:0;height:170px;background:linear-gradient(#DCEBE1,#CFE3D6)"></div><img class="mo" src="mochi.png" style="position:absolute;left:1380px;top:560px;width:300px;height:332px;transform-origin:50% 100%"><div class="words" style="left:120px;top:210px;width:1200px"><h2 class="line l" style="font-size:96px">인터넷 없이도,<br>내 PC 안에서만</h2><p class="sub s" style="font-size:44px">데이터는 외부 서버로 보내지 않고, 런타임 의존성은 0개</p><p class="n" style="font-size:64px;font-weight:700;color:#3F7DC4;margin-top:28px">SideNote Workspace 2.0</p></div></div>');
+    this.g = g; const q = s => g.querySelector(s); this.mo = q('.mo'); this.l = q('.l'); this.s = q('.s'); this.n = q('.n');
+  },
+  render(t) {
+    const m = eob(seg(t, 0, .8), 1.6);
+    this.mo.style.transform = 'translateY(' + (1 - m) * 200 + 'px) rotate(' + Math.sin(t * 2.4) * 2 * seg(t, 1, 1.4) + 'deg)';
+    put(this.l, t, -.2, 24); put(this.s, t, .8, 24); put(this.n, t, 1.6, 24);
+  }
+});
+
+const ORDER = [['hook', 4.8], ['dash', 4.8], ['report', 4.8], ['safe', 4.8], ['end', 4.8]], TOTAL = 24;
+const starts = []; { let s = 0; ORDER.forEach(([id, d]) => { starts.push(s); s += d; }); }
+ORDER.forEach(([id]) => { const o = SCENES[id]; o.init(); o.g.classList.add('scene'); kit.stage.append(o.g); });
+function draw(T) {
+  T = Math.max(0, Math.min(TOTAL - .001, T));
+  let i = starts.length - 1; while (starts[i] > T) i--;
+  ORDER.forEach(([id], j) => { SCENES[id].g.style.display = j === i ? 'block' : 'none'; });
+  SCENES[ORDER[i][0]].render(T - starts[i]);
+  sk.value = T; const f = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); tm.textContent = f(T) + ' / ' + f(TOTAL);
+}
+const sk = document.getElementById('sk'), tm = document.getElementById('tm'), pl = document.getElementById('pl'), frame = document.getElementById('frame');
+function fit() { kit.stage.style.transform = 'scale(' + frame.clientWidth / 1920 + ')'; }
+addEventListener('resize', fit); fit();
+let playing = true, T0 = 0, last = performance.now();
+pl.onclick = () => { playing = !playing; pl.textContent = playing ? '일시정지' : '재생'; last = performance.now(); };
+sk.oninput = () => { T0 = +sk.value; draw(T0); };
+(function loop(now) { if (playing) { T0 += (now - last) / 1000; if (T0 >= TOTAL) T0 = 0; draw(T0); } last = now; requestAnimationFrame(loop); })(performance.now());
+const q = new URLSearchParams(location.search); if (q.has('t')) { playing = false; T0 = +q.get('t'); draw(T0); }
+</script>
+</body>
+</html>
