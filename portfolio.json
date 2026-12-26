@@ -108,7 +108,13 @@
       ],
       "url": "guide/sidenote-workspace/",
       "urlLabel": "소개 페이지",
-      "img": "img/w8-sidenote-workspace.png"
+      "img": "img/w8-sidenote-workspace.png",
+      "links": [
+        {
+          "label": "Windows 설치 파일 다운로드 (v2.0.0 · 약 116MB)",
+          "url": "https://github.com/cjy3363-art/portfolio/releases/download/sidenote-workspace-2.0.0/SideNote-Workspace-Setup-2.0.0.exe"
+        }
+      ]
     }
   ],
   "proposal": null
