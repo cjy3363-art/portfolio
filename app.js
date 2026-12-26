@@ -9,7 +9,7 @@
     $("#headline").textContent = P.headline;
     $("#intro").textContent = P.intro;
     // 주차마다 카드를 모두 그린다(한 주에 도구가 둘이면 두 칸). 카드가 없는 주는 빈칸 하나.
-    const slots = Array.from({ length: 8 }, (_, i) => {
+    const slots = Array.from({ length: 9 }, (_, i) => {
       const cs = P.cards.filter(c => c.week === i + 1);
       return cs.length ? cs.map(c => [c, i]) : [[null, i]];
     }).flat();
