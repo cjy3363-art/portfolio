@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SideNote Workspace — 프로젝트 소개</title>
+<meta name="description" content="메모 앱 SideNote를 개인 업무 관리 프로그램으로 확장한 Windows 데스크톱 앱 SideNote Workspace 2.0 소개">
+<meta name="claude:search" content="SideNote Workspace 2.0 소개: Electron 기반 Windows 업무 관리 앱. 업무·일정·프로젝트, 위젯, 파일 자동 정리, 데스크톱 캐릭터, 업무 리포트, 백업. 오프라인·로컬 저장.">
+<style>
+:root{
+  --bg:#f5f8fc; --card:#ffffff; --ink:#1f2a37; --sub:#5b6878; --line:#e3e9f1;
+  --blue:#5b9be0; --blue-soft:#e4effc; --sage:#8fb09a; --sage-soft:#e6f0ea; --warn:#fff3df; --warn-ink:#8a5a12;
+  --r:16px; --shadow:0 1px 2px rgba(30,50,80,.05),0 8px 24px rgba(30,50,80,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10151c; --card:#18202a; --ink:#e8eef5; --sub:#9aa8b8; --line:#273240;
+  --blue:#7db3ef; --blue-soft:#1d2d44; --sage:#9cc2a8; --sage-soft:#1d2e26; --warn:#33291a; --warn-ink:#e7c27d; --shadow:none}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:20px;align-items:center;height:56px;overflow-x:auto;white-space:nowrap}
+nav b{margin-right:auto}
+nav a{color:var(--sub);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--ink)}
+.hero{padding:72px 0 48px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.tag{display:inline-block;background:var(--blue-soft);color:var(--blue);padding:4px 12px;border-radius:99px;font-size:13px;font-weight:600}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.2;margin:16px 0 14px;letter-spacing:-.02em}
+.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:99px;font-size:13px;color:var(--sub)}
+.mascot{background:linear-gradient(160deg,var(--blue-soft),var(--sage-soft));border-radius:28px;padding:28px;text-align:center}
+.mascot img{width:min(220px,70%);height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.15))}
+.mascot p{margin:10px 0 0;font-size:13px;color:var(--sub)}
+section{padding:48px 0}
+h2{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+.sec-sub{color:var(--sub);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p,.card li{color:var(--sub);font-size:15px;margin:0}
+.card ul{padding-left:18px;margin:8px 0 0}
+.ph{font-size:12px;font-weight:700;color:var(--sage);letter-spacing:.04em;margin-bottom:6px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+figure{margin:0}
+figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+figcaption{font-size:13px;color:var(--sub);margin-top:8px}
+.note{background:var(--warn);color:var(--warn-ink);border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:20px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;text-align:center}
+.fact b{display:block;font-size:28px;color:var(--blue)}
+.fact span{font-size:13px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);font-size:15px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--blue-soft);color:var(--ink);font-size:14px}
+tr:last-child td{border-bottom:0}
+footer{padding:36px 0 60px;color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:40px}.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>SideNote Workspace</b><a href="#features">기능</a><a href="#shots">화면</a><a href="#quality">품질·보안</a><a href="#limits">한계</a></div></nav>
+
+<main class="wrap">
+<header class="hero">
+  <div>
+    <span class="tag">Windows 데스크톱 · v2.0.0</span>
+    <h1>메모 앱 하나를,<br>하루 업무 전체를 담는 도구로</h1>
+    <p class="lead">SideNote Workspace는 기존 메모 앱 SideNote의 화면·단축키·저장 데이터를 그대로 두고, 업무·일정·프로젝트·파일 정리·리포트를 독립 모듈로 덧붙인 개인 업무 관리 프로그램입니다.</p>
+    <div class="chips"><span class="chip">Electron</span><span class="chip">바닐라 JS</span><span class="chip">런타임 의존성 0개</span><span class="chip">완전 로컬 저장</span><span class="chip">오프라인 동작</span><span class="chip">라이트·다크</span></div>
+  </div>
+  <div class="mascot">
+    <img src="mochi.png" alt="데스크톱 캐릭터 모찌">
+    <p>데스크톱 캐릭터 ‘모찌’</p>
+  </div>
+</header>
+
+<section id="features">
+  <h2>무엇을 할 수 있나요</h2>
+  <p class="sec-sub">다섯 단계(Phase)로 나누어 기존 기능을 건드리지 않고 확장했습니다.</p>
+  <div class="grid">
+    <div class="card"><div class="ph">PHASE 1</div><h3>Workspace 코어</h3><ul><li>대시보드, 캘린더, 업무·프로젝트 관리</li><li>SideNote 할 일과 양방향 동기화</li><li>통합 검색, 근무(출퇴근·휴식) 기록</li></ul></div>
+    <div class="card"><div class="ph">PHASE 2</div><h3>위젯과 알림</h3><ul><li>반투명 바탕화면 위젯 최대 10개</li><li>마감·일정·근무 알림</li><li>재시작해도 위치·상태 복원</li></ul></div>
+    <div class="card"><div class="ph">PHASE 3</div><h3>파일 자동 정리</h3><ul><li>새 파일을 감지해 이동 제안</li><li>사용자가 승인해야만 이동</li><li>덮어쓰기 없음, 되돌리기 지원</li></ul></div>
+    <div class="card"><div class="ph">PHASE 4</div><h3>데스크톱 캐릭터</h3><ul><li>걷기·휴식·응원 등 상태별 동작</li><li>업무·근무 이벤트에 반응</li><li>유휴 시 CPU 사용을 낮추도록 조정</li></ul></div>
+    <div class="card"><div class="ph">PHASE 5</div><h3>리포트와 도구</h3><ul><li>일간·주간·월간 리포트(텍스트 / Excel / PDF)</li><li>빠른 링크, 클립보드 저장, 화면 캡처</li><li>자동 백업(6시간)과 복원</li></ul></div>
+    <div class="card"><div class="ph">원칙</div><h3>실제 기록만 집계</h3><p>업무 투입시간은 ‘업무 타이머’로 기록한 시간만 합산하고, 기록이 없으면 추정하지 않고 “기록 없음”으로 표시합니다.</p></div>
+  </div>
+</section>
+
+<section id="shots">
+  <h2>화면</h2>
+  <p class="sec-sub">아래 화면은 모두 <b>시연용 샘플 데이터</b>(가상의 ‘샘플고객’)입니다. 실제 업무 자료가 아닙니다.</p>
+  <div class="shots">
+    <figure><img src="dashboard.png" alt="대시보드 화면" loading="lazy"><figcaption>대시보드 — 오늘의 업무, 진행률, 근무 현황, 마감 임박 (샘플 데이터)</figcaption></figure>
+    <figure><img src="report.png" alt="업무 리포트 화면" loading="lazy"><figcaption>업무 리포트 — 완료/미완료, 고객사별 진행률, 근무시간 (샘플 데이터)</figcaption></figure>
+    <figure><img src="tasks.png" alt="업무 관리 화면" loading="lazy"><figcaption>업무 관리 (샘플 데이터)</figcaption></figure>
+    <figure><img src="tools.png" alt="도구 및 백업 화면" loading="lazy"><figcaption>도구·백업 — 빠른 링크, 클립보드, 캡처, 백업 복원 (샘플 데이터)</figcaption></figure>
+  </div>
+</section>
+
+<section id="quality">
+  <h2>설계 원칙과 검증</h2>
+  <p class="sec-sub">기능 수보다 “기존 데이터를 지키고, 사용자 파일을 함부로 건드리지 않는 것”을 우선했습니다.</p>
+  <div class="facts" style="margin-bottom:22px">
+    <div class="fact"><b>0</b><span>런타임 의존성</span></div>
+    <div class="fact"><b>0</b><span>외부 서버 전송</span></div>
+    <div class="fact"><b>54/55</b><span>통합 e2e 통과</span></div>
+    <div class="fact"><b>1</b><span>단일 EXE 설치 파일</span></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>데이터 보존</h3><p>기존 저장 경로와 앱 ID를 유지했습니다. 1.0.0 위에 2.0.0을 설치한 뒤 데이터 파일이 백업본과 바이트 단위로 동일함을 확인했습니다.</p></div>
+    <div class="card"><h3>보안</h3><p>contextIsolation·sandbox·채널 화이트리스트 preload·CSP 적용. 실행 파일(.exe 등)은 열기·빠른 링크에서 차단하고, 복원은 지정된 백업 파일명만 허용합니다.</p></div>
+    <div class="card"><h3>안전한 파일 이동</h3><p>이동은 승인 후에만 실행되며 같은 이름이 있으면 덮어쓰지 않습니다. 허용 폴더 밖으로의 이동은 거부하고, 이동 기록으로 되돌릴 수 있습니다.</p></div>
+    <div class="card"><h3>테스트</h3><p>상태기계 단위 테스트, 파일 정리·리포트 계산·CRUD·양방향 동기화·재시작 복원·종료 검증을 포함한 통합 e2e 55항목. 테스트에는 실제 업무 파일을 쓰지 않았습니다.</p></div>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>솔직한 한계</h2>
+  <p class="sec-sub">검증한 것과 아직 검증하지 못한 것을 구분해 둡니다.</p>
+  <table>
+    <tr><th>항목</th><th>상태</th></tr>
+    <tr><td>통합 e2e</td><td>55항목 중 54 통과. 실패 1건은 유휴 CPU 기준치 초과(위젯 10개 + 캐릭터 동시 실행 시 코어 1개의 약 8–24%).</td></tr>
+    <tr><td>미검증 환경</td><td>다중 모니터·DPI 배율, Win+D, 탐색기 재시작, 절전 복귀, 실제 마우스 클릭 통과·드롭, PDF/Excel 저장 대화상자.</td></tr>
+    <tr><td>설치 파일 서명</td><td>코드 서명 인증서가 없어 서명되지 않았습니다. 설치 시 Windows SmartScreen 경고가 표시될 수 있습니다.</td></tr>
+    <tr><td>개발 의존성 점검</td><td>배포 앱(런타임) 취약점 0건. 개발 도구 쪽 audit 경고 8건은 남아 있습니다.</td></tr>
+  </table>
+</section>
+</main>
+
+<footer><div class="wrap">SideNote Workspace 2.0.0 · 화면의 업무·고객 이름은 모두 시연용 가상 데이터입니다.</div></footer>
+</body>
+</html>

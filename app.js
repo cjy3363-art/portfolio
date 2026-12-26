@@ -22,7 +22,7 @@
           <p class="line">${esc(c.line)}</p>
           <div class="judge"><b>내가 내린 판단</b>${esc(c.judgment)}</div>
           <div class="ai">${(c.ai || []).map(a => `<span>${esc(a)}</span>`).join("")}</div>
-          ${c.url ? `<a class="go" href="${esc(c.url)}" target="_blank" rel="noopener">써 보기 →</a>`
+          ${c.url ? `<a class="go" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.urlLabel || "써 보기")} →</a>`
                   : `<span class="go off">링크를 넣으십시오</span>`}
           ${c.guide ? `<a class="go" href="${esc(c.guide)}">사용 가이드 →</a>` : ""}
           ${(c.links || []).map(l => `<a class="go" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} →</a>`).join("")}
